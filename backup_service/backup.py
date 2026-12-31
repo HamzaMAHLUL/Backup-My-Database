@@ -66,22 +66,25 @@ def backup_mysql_database(db: DbItem) -> str:
         sql_file = os.path.join(folder_path, f"{db.container_name}_{timestamp}.sql")
         try:
             print(f"[{db.container_name}] SQL yedeği alınıyor → {sql_file}")
-            subprocess.run(
-                [ "docker", "exec", db.container_name,
-                  "mysqldump",
-                  "-h", db.host,
-                  "-P", str(db.port),
-                  "-u", db.user,
-                  f"-p{db.password}",
-                  "--all-databases"
-                ],
-                stdout=open(sql_file, "w", encoding="utf-8"),
-                check=True
-            )
+            with open(sql_file, "w", encoding="utf-8") as sql_output:
+                subprocess.run(
+                    [ "mysqldump",
+                      "-h", db.host,
+                      "-P", str(db.port),
+                      "-u", db.user,
+                      f"-p{db.password}",
+                      "--skip-ssl",
+                      "--all-databases"
+                    ],
+                    stdout=sql_output,
+                    check=True
+                )
             print(f"[{db.container_name}] SQL yedekleme tamamlandı.")
             output_file_path = sql_file  # SQL dosyasını döndür
         except subprocess.CalledProcessError as e:
             print(f"[{db.container_name}] SQL yedekleme hatası: {e}")
+            if os.path.exists(sql_file) and os.path.getsize(sql_file) == 0:
+                os.remove(sql_file)
 
     # JSON Dump
     if db.backup_format in ("json", "both"):
@@ -173,7 +176,10 @@ def docker_event_listener():
 
 def scheduler_loop():
     while True:
-        schedule.run_pending()
+        try:
+            schedule.run_pending()
+        except Exception as e:
+            print(f"[Scheduler] Hata: {e}")
         time.sleep(1)
 
 if __name__ == "__main__":
