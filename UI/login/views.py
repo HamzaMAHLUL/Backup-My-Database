@@ -2,8 +2,9 @@ import os
 from django.shortcuts import render, redirect
 
 def login_view(request):
-    env_username = os.environ.get("USER_NAME", "").strip()
-    env_password = os.environ.get("PASSWORD", "").strip()
+    # Ortam değişkeni tanımlı değilse (ör. Vercel) varsayılan giriş bilgileri kullanılır
+    env_username = os.environ.get("USER_NAME", "root").strip()
+    env_password = os.environ.get("PASSWORD", "Hamza112113172028").strip()
 
     if request.method == "POST":
         username = (request.POST.get("username") or "").strip()

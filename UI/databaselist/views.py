@@ -8,15 +8,31 @@ import mimetypes
 from django.contrib import messages
 import sys
 import datetime
-import subprocess
-import mysql.connector
-import json
 
-# Projenin kök dizinine git
-BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-sys.path.append(BASE_DIR)
+# UI klasörü (manage.py'nin bulunduğu yer) ve proje kökü
+UI_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = UI_ROOT.parent
+BASE_DIR = str(PROJECT_ROOT)
+if BASE_DIR not in sys.path:
+    sys.path.append(BASE_DIR)
 
-from backup_service import backup  # Yedekleme işlemleri için backup modülü
+
+def _is_repo_layout():
+    """Proje kökünde docker-compose.yml varsa tam repo düzeni kullanılıyor demektir."""
+    return (PROJECT_ROOT / 'docker-compose.yml').exists()
+
+
+def get_compose_path():
+    """docker-compose.yml yolunu döndürür (repo kökü veya Vercel için UI klasörü)."""
+    if _is_repo_layout():
+        return PROJECT_ROOT / 'docker-compose.yml'
+    candidate = UI_ROOT / 'docker-compose.yml'
+    return candidate if candidate.exists() else None
+
+
+def get_backups_root():
+    """Yedek klasörünün kökünü döndürür."""
+    return (PROJECT_ROOT if _is_repo_layout() else UI_ROOT) / 'backups'
 
 
 def human_size(num_bytes):
@@ -32,9 +48,8 @@ def human_size(num_bytes):
 
 
 def get_containers_from_yml():
-    base_dir = Path(__file__).resolve().parent.parent.parent
-    yml_path = base_dir / 'docker-compose.yml'
-    if not yml_path.exists():
+    yml_path = get_compose_path()
+    if yml_path is None:
         return []
     with open(yml_path, 'r', encoding='utf-8') as file:
         data = yaml.safe_load(file)
@@ -126,7 +141,7 @@ def get_backup_items(backup_folder):
 
 def index(request):
     containers = get_containers_from_yml()
-    base_dir = Path(__file__).resolve().parent.parent.parent
+    backups_root = get_backups_root()
     total_backups = 0
     total_bytes = 0
     scheduled_count = 0
@@ -136,7 +151,7 @@ def index(request):
 
         labels = container["labels"]
         backup_folder_name = labels.get("mybackup.backup_folder", container["container_name"])
-        backup_folder = base_dir / "backups" / backup_folder_name
+        backup_folder = backups_root / backup_folder_name
 
         items = get_backup_items(backup_folder)
         container["backup_count"] = len(items)
@@ -170,7 +185,7 @@ def index(request):
         "total_size": human_size(total_bytes),
         "scheduled_count": scheduled_count,
     }
-    return render(request, 'databaseList/index.html', context)
+    return render(request, 'databaselist/index.html', context)
 
 
 def container_detail(request, container_name):
@@ -179,10 +194,9 @@ def container_detail(request, container_name):
     if not container:
         return render(request, '404.html', status=404)
 
-    base_dir = Path(__file__).resolve().parent.parent.parent
     labels = container["labels"]
     backup_folder_name = labels.get("mybackup.backup_folder", container["container_name"])
-    backup_folder = base_dir / "backups" / backup_folder_name
+    backup_folder = get_backups_root() / backup_folder_name
 
     backups = get_backup_items(backup_folder)
     container["backups"] = backups
@@ -207,7 +221,7 @@ def container_detail(request, container_name):
     raw_times = labels.get("mybackup.backup_times")
     backup_times = [t.strip() for t in raw_times.split(",") if t.strip()] if raw_times else []
 
-    return render(request, 'databaseList/detail.html', {
+    return render(request, 'databaselist/detail.html', {
         'container': container,
         'backup_interval': backup_interval,
         'backup_times': backup_times
@@ -215,14 +229,13 @@ def container_detail(request, container_name):
 
 
 def download_backup(request, container_name, filename):
-    base_dir = Path(__file__).resolve().parent.parent.parent
     containers = get_containers_from_yml()
     container = next((c for c in containers if c['container_name'] == container_name), None)
     if not container:
         raise Http404("Container bulunamadı")
 
     backup_folder_name = container["labels"].get("mybackup.backup_folder", container["container_name"])
-    file_path = base_dir / "backups" / backup_folder_name / filename
+    file_path = get_backups_root() / backup_folder_name / filename
 
     if not file_path.exists():
         raise Http404("Dosya bulunamadı")
@@ -238,6 +251,16 @@ def backup_now(request, container_name):
         messages.error(request, "Container bulunamadı.")
         return redirect('container_list')
 
+    # Yedekleme servisi yalnızca Docker ortamında (repo köküyle birlikte) kullanılabilir.
+    try:
+        from backup_service import backup
+    except Exception:
+        messages.error(
+            request,
+            "Yedekleme servisi bu ortamda kullanılamıyor. Yedek almak için projeyi Docker Compose ile çalıştırın.",
+        )
+        return redirect('container_detail', container_name=container_name)
+
     labels = container.get("labels", {})
     db_item = backup.DbItem(
         container_name=container_name,
@@ -251,7 +274,11 @@ def backup_now(request, container_name):
     )
 
     # Yedekleme servisindeki ortak fonksiyonu kullan (SQL/JSON)
-    downloaded_file = backup.backup_mysql_database(db_item)
+    try:
+        downloaded_file = backup.backup_mysql_database(db_item)
+    except Exception:
+        messages.error(request, "Yedekleme başarısız oldu.")
+        return redirect('container_detail', container_name=container_name)
 
     if downloaded_file and os.path.exists(downloaded_file):
         file_path = Path(downloaded_file)

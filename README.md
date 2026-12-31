@@ -108,6 +108,35 @@ PASSWORD=Hamza112113172028
 -   Download backup files\
 -   Trigger **manual backup now** button
 
+If `USER_NAME` / `PASSWORD` environment variables are not set (e.g. on
+Vercel), the UI falls back to `root` / `Hamza112113172028`.
+
+### 4. Deploying the UI to Vercel (UI demo only)
+
+Vercel can host **only the Django interface**; it cannot run Docker
+containers, MySQL or scheduled backups. The dashboard reads the bundled
+`UI/docker-compose.yml` copy to list containers, backup files live under
+`backups/` and cannot be created on Vercel.
+
+1.  Import the GitHub repository in Vercel.
+2.  Set **Root Directory** to `UI` (Framework Preset is detected as
+    **Django** from `UI/requirements.txt`, `UI/manage.py` and
+    `UI/vercel.json`).
+3.  Deploy. Static assets are collected and served by the Vercel CDN
+    automatically.
+
+Optional environment variables (Project Settings → Environment
+Variables):
+
+    DJANGO_SECRET_KEY=uzun-rastgele-bir-anahtar
+    DJANGO_ALLOWED_HOSTS=.vercel.app,localhost,127.0.0.1
+    DJANGO_CSRF_TRUSTED_ORIGINS=https://*.vercel.app
+    USER_NAME=root
+    PASSWORD=degistir
+
+If labels/containers change in the root `docker-compose.yml`, keep the
+copy at `UI/docker-compose.yml` in sync.
+
 ------------------------------------------------------------------------
 
 ## 🧠 How it Works (Backend)
