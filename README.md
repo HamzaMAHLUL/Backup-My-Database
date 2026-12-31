@@ -199,4 +199,3 @@ Feel free to extend and customize it to your needs.
 
 Created by **Hamza Mahlul** --- inspired by automation, Docker, Django,
 and clean data practices 🚀
->>>>>>> 0670bf8 (Projenin son hali)

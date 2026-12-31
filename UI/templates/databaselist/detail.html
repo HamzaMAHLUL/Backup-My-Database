@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ container.name }} · Docker DB Backup{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Sayfa konumu">
+    <a href="{% url 'container_list' %}">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M11 6l-6 6 6 6"></path>
+        </svg>
+        Panel
+    </a>
+    <span class="crumb-sep" aria-hidden="true">/</span>
+    <span class="crumb-current">{{ container.container_name }}</span>
+</nav>
+
+<section class="detail-hero">
+    <div class="detail-identity">
+        <span class="db-icon db-icon-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse>
+                <path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5"></path>
+                <path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12"></path>
+            </svg>
+        </span>
+        <div>
+            <span class="eyebrow">KONTEYNER DETAYI</span>
+            <h1>{{ container.name }}</h1>
+            <div class="chip-row">
+                <span class="pill pill-format">{{ container.format }}</span>
+                <span class="pill">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
+                    </svg>
+                    {{ container.folder }}
+                </span>
+                <span class="pill">{{ container.backup_count }} yedek · {{ container.backup_size }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="detail-actions">
+        <a href="{% url 'backup_now' container.container_name %}" class="btn btn-primary js-backup-btn" data-loading-text="Yedek alınıyor...">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path>
+            </svg>
+            <span class="btn-label">Yedek Al</span>
+        </a>
+    </div>
+</section>
+
+<div class="detail-grid">
+    <section class="panel-card backups-panel">
+        <div class="panel-head">
+            <div>
+                <h2>Yedek Dosyaları</h2>
+                <p>{{ container.backup_count }} dosya · toplam {{ container.backup_size }}</p>
+            </div>
+            <span class="panel-badge">{{ container.format }}</span>
+        </div>
+
+        {% if container.backups %}
+        <div class="backup-list">
+            {% for backup in container.backups %}
+            <div class="backup-row">
+                <div class="file-icon file-{{ backup.format_key }}" aria-hidden="true">{{ backup.format }}</div>
+                <div class="file-info">
+                    <span class="file-name mono">{{ backup.name }}</span>
+                    <span class="file-meta">{{ backup.modified }} · {{ backup.size }}</span>
+                </div>
+                <a href="{% url 'download_backup' container.container_name backup.name %}" class="btn btn-soft btn-small">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3v12"></path>
+                        <path d="M7 10l5 5 5-5"></path>
+                        <path d="M4 19h16"></path>
+                    </svg>
+                    İndir
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V7z"></path>
+                    <path d="M9 13h6"></path>
+                </svg>
+            </span>
+            <h3>Henüz yedek yok</h3>
+            <p>İlk yedeği oluşturmak için sağ üstteki <strong>Yedek Al</strong> düğmesini kullanın.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <aside class="detail-side">
+        <section class="panel-card">
+            <div class="panel-head">
+                <div>
+                    <h2>Zamanlama</h2>
+                    <p>Otomatik yedekleme planı</p>
+                </div>
+                <span class="panel-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5l3.2 2"></path>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="schedule-box">
+                <span class="schedule-dot" aria-hidden="true"></span>
+                <span>{{ container.schedule_text }}</span>
+            </div>
+
+            {% if backup_interval or backup_times %}
+            <ul class="info-list">
+                {% if backup_interval %}
+                <li>
+                    <span>Tekrarlama aralığı</span>
+                    <b>{{ backup_interval }}</b>
+                </li>
+                {% endif %}
+                {% if backup_times %}
+                <li>
+                    <span>Günlük saatler</span>
+                    <b>{{ backup_times|join:", " }}</b>
+                </li>
+                {% endif %}
+            </ul>
+            {% endif %}
+        </section>
+
+        <section class="panel-card">
+            <div class="panel-head">
+                <div>
+                    <h2>Konteyner Bilgileri</h2>
+                    <p>Servis yapılandırması</p>
+                </div>
+                <span class="panel-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                        <path d="M9 9h6v6H9z"></path>
+                    </svg>
+                </span>
+            </div>
+
+            <ul class="info-list">
+                <li>
+                    <span>Container adı</span>
+                    <b class="mono">{{ container.container_name }}</b>
+                </li>
+                <li>
+                    <span>İmaj</span>
+                    <b class="mono">{{ container.image }}</b>
+                </li>
+                <li>
+                    <span>Yedek klasörü</span>
+                    <b>{{ container.folder }}</b>
+                </li>
+                <li>
+                    <span>Yedek formatı</span>
+                    <b>{{ container.format }}</b>
+                </li>
+                <li>
+                    <span>Volume</span>
+                    <b class="mono small">{{ container.volumes|join:", " }}</b>
+                </li>
+            </ul>
+        </section>
+
+        {% if container.labels_display %}
+        <section class="panel-card">
+            <div class="panel-head">
+                <div>
+                    <h2>Etiketler</h2>
+                    <p>Yedekleme yapılandırması</p>
+                </div>
+                <span class="panel-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"></path>
+                        <circle cx="7.5" cy="7.5" r="1.2"></circle>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="label-list">
+                {% for item in container.labels_display %}
+                <div class="label-row">
+                    <span class="label-key mono">{{ item.key }}</span>
+                    <span class="label-value">{{ item.value }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </aside>
+</div>
+{% endblock content %}

@@ -1,0 +1,36 @@
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="{% url 'container_list' %}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse>
+                    <path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5"></path>
+                    <path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12"></path>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <strong>DB Backup</strong>
+                <small>Yedekleme Merkezi</small>
+            </span>
+        </a>
+
+        <nav class="topnav" aria-label="Ana menü">
+            <a class="nav-link active" href="{% url 'container_list' %}">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                    <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                    <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+                </svg>
+                Panel
+            </a>
+        </nav>
+
+        <div class="topbar-right">
+            <span class="status-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                Sistem Aktif
+            </span>
+        </div>
+    </div>
+</header>

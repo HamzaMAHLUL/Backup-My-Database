@@ -1,0 +1,4 @@
+* text=auto
+
+# Shell script'leri Linux konteynerinde LF ile calismali
+*.sh text eol=lf

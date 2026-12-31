@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel · Docker DB Backup{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">GENEL BAKIŞ</span>
+        <h1>Yedekleme Paneli</h1>
+        <p class="lead">Veritabanı konteynerlerinizi izleyin, yedek geçmişini görüntüleyin ve anında yeni yedek alın.</p>
+    </div>
+    <div class="head-actions">
+        <a class="btn btn-ghost" href="#containers">
+            Konteynerlere Git
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M6 13l6 6 6-6"></path>
+            </svg>
+        </a>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="Özet istatistikler">
+    <article class="stat-card stat-violet">
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse>
+                <path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5"></path>
+                <path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-value">{{ containers|length }}</span>
+            <span class="stat-label">Veritabanı Konteyneri</span>
+            <span class="stat-hint">Takip edilen servis</span>
+        </div>
+    </article>
+
+    <article class="stat-card stat-cyan">
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V7z"></path>
+                <path d="M9 13h6"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-value">{{ total_backups }}</span>
+            <span class="stat-label">Toplam Yedek</span>
+            <span class="stat-hint">Kayıtlı yedek dosyası</span>
+        </div>
+    </article>
+
+    <article class="stat-card stat-emerald">
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3.2 2"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-value">{{ scheduled_count }}</span>
+            <span class="stat-label">Zamanlanmış Görev</span>
+            <span class="stat-hint">Otomatik çalışan servis</span>
+        </div>
+    </article>
+
+    <article class="stat-card stat-amber">
+        <div class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+                <path d="M12 12l8-4.5"></path>
+                <path d="M12 12v9"></path>
+                <path d="M12 12L4 7.5"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-value">{{ total_size }}</span>
+            <span class="stat-label">Toplam Depolama</span>
+            <span class="stat-hint">Yedek klasörlerinde</span>
+        </div>
+    </article>
+</section>
+
+<section id="containers" class="section">
+    <div class="section-head">
+        <div>
+            <h2>Konteynerler</h2>
+            <p class="section-sub">Yedekleme etiketi etkin olan veritabanı servisleri</p>
+        </div>
+        <span class="badge-soft">{{ containers|length }} servis</span>
+    </div>
+
+    {% if containers %}
+    <div class="db-grid">
+        {% for container in containers %}
+        <a class="db-card" href="{{ container.detail_url }}">
+            <div class="db-card-top">
+                <span class="db-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse>
+                        <path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5"></path>
+                        <path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12"></path>
+                    </svg>
+                </span>
+                <div class="db-title">
+                    <h3>{{ container.name }}</h3>
+                    <span class="db-image mono">{{ container.image }}</span>
+                </div>
+                <span class="arrow-chip" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 17L17 7"></path>
+                        <path d="M8 7h9v9"></path>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="db-meta-row">
+                <span class="pill pill-format">{{ container.format }}</span>
+                <span class="pill">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path>
+                    </svg>
+                    {{ container.folder }}
+                </span>
+            </div>
+
+            <div class="db-schedule">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v5l3.2 2"></path>
+                </svg>
+                <span>{{ container.schedule }}</span>
+            </div>
+
+            <div class="db-card-footer">
+                <div class="metric">
+                    <span class="metric-value">{{ container.backup_count }}</span>
+                    <span class="metric-label">yedek</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value">{{ container.backup_size }}</span>
+                    <span class="metric-label">boyut</span>
+                </div>
+                <span class="detail-link">
+                    Detaylar
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14"></path>
+                        <path d="M13 6l6 6-6 6"></path>
+                    </svg>
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse>
+                <path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5"></path>
+                <path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12"></path>
+            </svg>
+        </span>
+        <h3>Henüz konteyner yok</h3>
+        <p>docker-compose.yml içinde <code>mybackup.enable: "true"</code> etiketli bir veritabanı servisi tanımlayın.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock content %}

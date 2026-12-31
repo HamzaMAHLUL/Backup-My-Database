@@ -1,5 +1,16 @@
+# Python / runtime
 __pycache__/
 *.pyc
+venv/
+
+# Yedekler ve veritabani volume'leri (runtime verisi)
 backups/
 mysql-data-*/
-venv/
+
+# Django UI runtime dosyalari
+UI/db.sqlite3
+UI/.env
+UI/static/
+
+# Ozel SSH anahtari (paylasilmamali)
+J2zquCVCJVBVMhQJUM59

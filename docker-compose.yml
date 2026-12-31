@@ -127,7 +127,7 @@ services:
       - testdb
     volumes:
       - ./backups:/app/backups
-      - ./venv/UI:/app/venv/UI
+      - ./UI:/app/UI
       - ./docker-compose.yml:/app/docker-compose.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:

@@ -1,3 +1,6 @@
-mysql-connector-python
-pandas
+docker
 schedule
+mysql-connector-python
+django
+python-dotenv
+pyyaml

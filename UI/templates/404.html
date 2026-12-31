@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Sayfa Bulunamadı · Docker DB Backup{% endblock %}
+
+{% block content %}
+<div class="empty-state error-page">
+    <span class="error-code">404</span>
+    <h3>Aradığınız sayfa bulunamadı</h3>
+    <p>Konteyner kaldırılmış veya adres yanlış yazılmış olabilir.</p>
+    <a href="{% url 'container_list' %}" class="btn btn-primary">Panele Dön</a>
+</div>
+{% endblock content %}
