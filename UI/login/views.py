@@ -3,8 +3,8 @@ from django.shortcuts import render, redirect
 
 def login_view(request):
     # Ortam değişkeni tanımlı değilse (ör. Vercel) varsayılan giriş bilgileri kullanılır
-    env_username = os.environ.get("USER_NAME", "root").strip()
-    env_password = os.environ.get("PASSWORD", "Hamza112113172028").strip()
+    env_username = (os.environ.get("USER_NAME") or "root").strip()
+    env_password = (os.environ.get("PASSWORD") or "Hamza112113172028").strip()
 
     if request.method == "POST":
         username = (request.POST.get("username") or "").strip()
